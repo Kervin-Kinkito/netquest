@@ -12,6 +12,7 @@ export type Topic = {
   summary: string
   concepts: string[]
   questions: Question[]
+  sources?: { label: string; url: string }[]
 }
 
 export const curriculum: Topic[] = [
@@ -210,5 +211,103 @@ export const curriculum: Topic[] = [
       { question: 'Which HTTP method typically retrieves a resource?', options: ['GET', 'POST', 'DELETE', 'PATCH'], answer: 0, explanation: 'GET is commonly used to retrieve a resource. POST creates or processes data, DELETE removes a resource, and PATCH modifies one.', practice: 'Check API documentation for the endpoint and authentication requirements.' },
       { question: 'What is JSON?', options: ['A structured data format', 'A routing protocol', 'A physical cable', 'A wireless encryption standard'], answer: 0, explanation: 'JSON represents structured data. It is not a routing protocol, cable or wireless security standard.', practice: 'Validate structured input and protect API credentials.' },
     ],
+  },
+  {
+    title: 'ARP', lesson: 'Find the next-hop MAC address',
+    summary: 'Connect IPv4 addresses to Ethernet addresses on a local network.',
+    concepts: [
+      'Before sending an IPv4 packet over Ethernet, a host needs the MAC address of the next hop on its local network. ARP resolves that IPv4 address to a MAC address.',
+      'An ARP request is normally broadcast on the local network. The device with the requested IPv4 address can respond with its MAC address, which the sender may cache.',
+      'For a remote destination, the host resolves the address of its local gateway, not the remote host. The IP destination remains the remote host.',
+    ],
+    questions: [
+      { question: 'A host sends an IPv4 packet to another subnet. Whose MAC address does it normally resolve?', options: ['Its default gateway', 'The remote destination', 'The DNS server', 'Every router on the path'], answer: 0, explanation: 'The default gateway is the next hop on the local Ethernet network. The packet keeps the remote IP destination.', practice: 'Check the host gateway and ARP cache when local next-hop delivery fails.' },
+      { question: 'What does ARP resolve on an IPv4 Ethernet network?', options: ['An IPv4 address to a MAC address', 'A domain name to an IPv4 address', 'A MAC address to a TCP port', 'A VLAN ID to an IPv6 prefix'], answer: 0, explanation: 'ARP finds a local-link hardware address for an IPv4 next hop. DNS resolves names, and ARP does not determine TCP ports or VLAN prefixes.', practice: 'Compare the ARP entry with the expected device when troubleshooting.' },
+    ],
+    sources: [{ label: 'ARP: RFC 826', url: 'https://www.rfc-editor.org/rfc/rfc826.html' }],
+  },
+  {
+    title: 'Transport Protocols', lesson: 'TCP, UDP and ports',
+    summary: 'Compare transport services and see how ports identify applications.',
+    concepts: [
+      'TCP establishes a connection and provides an ordered, reliable byte stream, using acknowledgments and retransmissions to recover from loss.',
+      'UDP sends independent datagrams without guaranteeing delivery or ordering. An application can add its own reliability when needed.',
+      'Transport ports help deliver traffic to the right application. For example, HTTPS commonly uses TCP port 443, while DNS can use UDP or TCP port 53.',
+    ],
+    questions: [
+      { question: 'Which transport protocol provides an ordered, reliable byte stream?', options: ['TCP', 'UDP', 'ARP', 'Ethernet'], answer: 0, explanation: 'TCP provides an ordered, reliable stream. UDP does not guarantee delivery or order, while ARP and Ethernet serve other networking functions.', practice: 'Identify the transport protocol and port when checking a firewall rule.' },
+      { question: 'What does UDP itself guarantee about delivery?', options: ['Neither delivery nor order', 'Delivery in order', 'Exactly one delivery', 'A connection before each datagram'], answer: 0, explanation: 'UDP does not guarantee delivery or ordering and does not establish a connection before sending each datagram.', practice: 'Consider whether the application needs to handle lost or reordered datagrams.' },
+    ],
+    sources: [{ label: 'TCP: RFC 9293', url: 'https://www.rfc-editor.org/rfc/rfc9293.html' }, { label: 'UDP: RFC 768', url: 'https://www.rfc-editor.org/rfc/rfc768.html' }],
+  },
+  {
+    title: 'DHCP', lesson: 'Automatic IPv4 configuration',
+    summary: 'See how a host obtains an address and other network settings.',
+    concepts: [
+      'DHCP can supply a client with an IPv4 address and configuration such as a subnet mask, default gateway and DNS servers.',
+      'A common initial exchange is Discover, Offer, Request and Acknowledgment (DORA). A dynamically assigned address is leased for a limited time and may be renewed.',
+      'A DHCP relay can forward requests to a server on another network, so every client subnet does not need its own DHCP server.',
+    ],
+    questions: [
+      { question: 'Which sequence describes a common initial DHCP exchange?', options: ['Discover, Offer, Request, Acknowledgment', 'Request, Discover, Acknowledgment, Offer', 'Offer, Discover, Request, Acknowledgment', 'Discover, Acknowledgment, Offer, Request'], answer: 0, explanation: 'A client discovers servers, receives an offer, requests an address, and receives an acknowledgment.', practice: 'Check the address pool, relay and server reachability if a client receives no lease.' },
+      { question: 'Why use a DHCP relay?', options: ['To reach a DHCP server on another network', 'To encrypt all client traffic', 'To replace the default gateway', 'To resolve hostnames'], answer: 0, explanation: 'A relay forwards DHCP messages between clients and a server on a different network. It does not replace routing, DNS or encryption.', practice: 'Verify the relay points to the intended DHCP server.' },
+    ],
+    sources: [{ label: 'DHCP: RFC 2131', url: 'https://www.rfc-editor.org/rfc/rfc2131.html' }],
+  },
+  {
+    title: 'DNS', lesson: 'Resolve names to addresses',
+    summary: 'Understand how DNS helps clients find network services.',
+    concepts: [
+      'DNS is a distributed, hierarchical naming system. A client can ask a DNS resolver for records associated with a domain name.',
+      'An A record contains an IPv4 address; an AAAA record contains an IPv6 address. DNS supports other record types as well.',
+      'Resolvers can cache answers for a period determined by their TTL. A cached answer may persist briefly after a record changes.',
+    ],
+    questions: [
+      { question: 'Which DNS record type contains an IPv4 address?', options: ['A', 'AAAA', 'MX', 'PTR'], answer: 0, explanation: 'An A record holds an IPv4 address; AAAA holds IPv6, MX identifies mail exchangers, and PTR is commonly used for reverse lookups.', practice: 'Check the record type when diagnosing a name-resolution problem.' },
+      { question: 'What does a DNS record TTL influence?', options: ['How long an answer may be cached', 'The speed of an Ethernet port', 'A DHCP lease length', 'The number of VLANs on a trunk'], answer: 0, explanation: 'TTL limits how long cached DNS data can be retained; it does not configure link speed, DHCP leases or VLANs.', practice: 'Allow for cached answers when verifying a DNS change.' },
+    ],
+    sources: [{ label: 'DNS concepts: RFC 1034', url: 'https://www.rfc-editor.org/rfc/rfc1034.html' }, { label: 'IPv6 DNS records: RFC 3596', url: 'https://www.rfc-editor.org/rfc/rfc3596.html' }],
+  },
+  {
+    title: 'Route Selection', lesson: 'Read an IPv4 routing table',
+    summary: 'Choose a forwarding route using the destination address.',
+    concepts: [
+      'A router compares a packet destination with routes in its forwarding table. The most specific matching prefix wins, also called longest-prefix match.',
+      'A default IPv4 route, 0.0.0.0/0, can match destinations that do not match a more specific route. It needs a usable next hop or exit interface.',
+      'Routes can be directly connected, configured statically or learned from a routing protocol. An unavailable next hop can prevent forwarding even when a route is configured.',
+    ],
+    questions: [
+      { question: 'Which route is selected for 192.0.2.130 when both 192.0.2.0/24 and 192.0.2.128/25 are present?', options: ['192.0.2.128/25', '192.0.2.0/24', 'Both must be ignored', 'The default route always wins'], answer: 0, explanation: 'Both prefixes match, but /25 is more specific than /24, so it wins the longest-prefix comparison.', practice: 'Compare prefix lengths only after confirming that each route matches the destination.' },
+      { question: 'What is the IPv4 default route prefix?', options: ['0.0.0.0/0', '127.0.0.0/8', '255.255.255.255/32', '::/0'], answer: 0, explanation: '0.0.0.0/0 is the IPv4 default prefix. ::/0 is the IPv6 default; the other IPv4 prefixes are not default routes.', practice: 'Verify the default route and its next hop when a remote network is unreachable.' },
+    ],
+    sources: [{ label: 'IPv4 router requirements: RFC 1812', url: 'https://www.rfc-editor.org/rfc/rfc1812.html' }],
+  },
+  {
+    title: 'Network Time', lesson: 'Synchronize clocks with NTP',
+    summary: 'Keep device clocks aligned for operations and troubleshooting.',
+    concepts: [
+      'Network Time Protocol (NTP) synchronizes clocks across a network using time information exchanged with time sources.',
+      'Consistent clocks make it easier to correlate events across devices. A wrong clock can also cause certificate validation problems.',
+      'NTP stratum describes a source’s distance in the timing hierarchy, not a guarantee of accuracy or trustworthiness. Choose trusted sources and monitor synchronization.',
+    ],
+    questions: [
+      { question: 'What is NTP primarily used for?', options: ['Synchronizing clocks', 'Assigning IP addresses', 'Resolving MAC addresses', 'Encrypting switch ports'], answer: 0, explanation: 'NTP synchronizes clocks. DHCP, ARP and link security address different tasks.', practice: 'Check synchronization status and configured time sources when timestamps disagree.' },
+      { question: 'Why do synchronized clocks help during an incident?', options: ['Events from different devices can be compared by time', 'They automatically block attacks', 'They replace network logs', 'They increase bandwidth'], answer: 0, explanation: 'Consistent timestamps help correlate logs from multiple devices; synchronization does not block attacks, replace logs or add bandwidth.', practice: 'Use trusted time sources and monitor devices for clock drift.' },
+    ],
+    sources: [{ label: 'NTPv4: RFC 5905', url: 'https://www.rfc-editor.org/rfc/rfc5905.html' }],
+  },
+  {
+    title: 'Network Logging', lesson: 'Understand syslog events',
+    summary: 'Use event messages to investigate network problems.',
+    concepts: [
+      'Syslog conveys event messages from network devices and applications to logging systems. A central collector can make events from multiple devices easier to review.',
+      'A syslog message includes a severity level. Lower numerical values indicate more severe conditions; level 0 is emergency and level 7 is debug.',
+      'Logs are most useful when devices have consistent timestamps and when access to collected logs is controlled. Syslog can use different transports; security depends on the transport configuration.',
+    ],
+    questions: [
+      { question: 'What is the purpose of a central syslog collector?', options: ['Collect event messages from devices', 'Assign client IP addresses', 'Forward Ethernet frames', 'Create DNS records'], answer: 0, explanation: 'A syslog collector receives event messages for review. DHCP assigns addresses; switching and DNS provide other functions.', practice: 'Confirm devices can reach the collector and that relevant events are retained.' },
+      { question: 'Which syslog severity is more urgent?', options: ['Level 0: emergency', 'Level 7: debug', 'Both have the same severity', 'Severity is determined only by the device name'], answer: 0, explanation: 'Lower numeric syslog severity values indicate more urgent conditions. Emergency is level 0, while debug is level 7.', practice: 'Set alert thresholds deliberately and include timestamps in your investigation.' },
+    ],
+    sources: [{ label: 'Syslog: RFC 5424', url: 'https://www.rfc-editor.org/rfc/rfc5424.html' }],
   },
 ]
