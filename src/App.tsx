@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
-import { Activity, ArrowDownUp, ArrowRight, Award, BookOpen, Check, ChevronRight, CircleHelp, Clock3, Flame, Layers3, LayoutDashboard, LockKeyhole, Network, Play, Settings2, ShieldCheck, Sparkles, Target, TerminalSquare, Trophy, Wifi, Zap } from 'lucide-react'
+import { Activity, ArrowDownUp, ArrowRight, BookOpen, Check, ChevronRight, CircleHelp, Flame, Layers3, LayoutDashboard, LockKeyhole, Network, Settings2, ShieldCheck, Target, Trophy, Zap } from 'lucide-react'
 import { createClient } from '@supabase/supabase-js'
 import { curriculum } from './curriculum'
 import './App.css'
@@ -34,9 +34,6 @@ function recordStudy(state: StudyState, xp: number, seconds: number): StudyState
 }
 function Progress({ value, color = 'purple' }: { value: number; color?: string }) {
   return <div className={`progress ${color}`}><span style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></div>
-}
-function IconBox({ children, color = 'purple' }: { children: React.ReactNode; color?: string }) {
-  return <div className={`icon-box ${color}`}>{children}</div>
 }
 function App() {
   const [state, setState] = useState<StudyState>(loadState)
@@ -81,19 +78,19 @@ function App() {
   return <BrowserRouter><div className="app-shell">
     <aside className="sidebar">
       <NavLink className="brand" to="/"><span className="brand-mark"><Network size={20} /></span><span>net<span>quest</span><small>YOUR CCNA JOURNEY</small></span></NavLink>
-      <div className="side-label">YOUR WORKSPACE</div>
+      <div className="side-label">STUDY</div>
       <nav className="nav">
         <NavLink end to="/"><LayoutDashboard size={18} /> Dashboard</NavLink>
         <NavLink to="/path"><Layers3 size={18} /> Learning path</NavLink>
-        <NavLink to="/arena"><Target size={18} /> Subnetting arena <span className="nav-new">NEW</span></NavLink>
+        <NavLink to="/arena"><Target size={18} /> Subnetting arena</NavLink>
         <NavLink to="/flashcards"><BookOpen size={18} /> Flashcards</NavLink>
         <NavLink to="/exam"><ShieldCheck size={18} /> Mock exams</NavLink>
         <NavLink to="/analytics"><Activity size={18} /> Analytics</NavLink>
       </nav>
-      <div className="sidebar-bottom"><div className="side-promo"><div className="promo-icon"><Sparkles size={18} /></div><strong>Small steps. Big wins.</strong><p>A little practice every day goes a long way.</p><NavLink to="/path">Explore your path <ArrowRight size={14} /></NavLink></div><NavLink className="settings-link" to="/account"><Settings2 size={17} /> Account & settings <ChevronRight size={16} /></NavLink></div>
+      <NavLink className="settings-link" to="/account"><Settings2 size={17} /> Account & settings <ChevronRight size={16} /></NavLink>
     </aside>
     <main className="main">
-      <header className="topbar"><div className="breadcrumbs">LEARN <ChevronRight size={13} /> <span>YOUR DASHBOARD</span></div><div className="top-actions"><span className="top-stat flame"><Flame size={17} fill="currentColor" /> {currentStreak(state)}</span><span className="top-stat lightning"><Zap size={17} fill="currentColor" /> {state.xp} XP</span><NavLink to="/account" className="avatar" aria-label="Account">N</NavLink></div></header>
+      <header className="topbar"><span className="topbar-label">CCNA STUDY COMPANION</span><div className="top-actions"><span className="top-stat flame"><Flame size={17} fill="currentColor" /> {currentStreak(state)} day streak</span><span className="top-stat lightning"><Zap size={17} fill="currentColor" /> {state.xp.toLocaleString()} XP</span><NavLink to="/account" className="avatar" aria-label="Account">N</NavLink></div></header>
       {syncError && <div className="error-banner" role="alert">Sync error: {syncError}</div>}
       <Routes>
         <Route path="/" element={<Dashboard state={state} />} />
@@ -106,7 +103,7 @@ function App() {
         <Route path="/analytics" element={<Analytics state={state} />} />
         <Route path="/account" element={<Account email={sessionEmail} />} />
       </Routes>
-      <footer>Built for curious minds. <span>Keep going, you’ve got this.</span> <span className="footer-right">NETQUEST · CCNA STUDY COMPANION</span></footer>
+      <footer>Netquest · CCNA study companion</footer>
     </main>
     <nav className="mobile-nav"><NavLink end to="/"><LayoutDashboard /><span>Home</span></NavLink><NavLink to="/path"><Layers3 /><span>Path</span></NavLink><NavLink to="/arena"><Target /><span>Arena</span></NavLink><NavLink to="/flashcards"><BookOpen /><span>Cards</span></NavLink><NavLink to="/exam"><ShieldCheck /><span>Exams</span></NavLink><NavLink to="/account"><Settings2 /><span>Account</span></NavLink></nav>
   </div></BrowserRouter>
@@ -114,28 +111,26 @@ function App() {
 
 function Dashboard({ state }: { state: StudyState }) {
   const navigate = useNavigate()
-  const level = Math.floor(state.xp / 500) + 1
   const completedCount = curriculum.filter((_, i) => state.completed.includes(i)).length
   const mastery = Math.round(completedCount / topics.length * 100)
   const nextIndex = curriculum.findIndex((_, i) => !state.completed.includes(i))
   const currentIndex = nextIndex === -1 ? 0 : nextIndex
   const current = curriculum[currentIndex]
   return <div className="page dashboard">
-    <div className="welcome"><div><div className="eyebrow"><span className="status-dot" /> YOUR LEARNING DASHBOARD</div><h1>Ready to level up?</h1><p>Every great network starts with the fundamentals. Let’s get to work.</p></div><span className="date-pill"><span>✦</span> YOUR CCNA JOURNEY</span></div>
-    <div className="dashboard-grid">
-      <div className="main-column">
-        <section className="hero-card"><div className="hero-content"><div className="hero-kicker"><span>✦</span> YOUR NEXT CHAPTER AWAITS</div><h2>Build skills.<br /><em>Make connections.</em></h2><p>One lesson at a time, you’re getting closer to becoming a networking pro.</p><button className="primary-button" onClick={() => navigate(`/lesson/${currentIndex}`)}><Play size={16} fill="currentColor" /> {nextIndex === -1 ? 'Practice again' : completedCount ? 'Continue learning' : 'Start learning'} <ArrowRight size={16} /></button><div className="hero-meta"><span><Clock3 size={14} /> 5 MIN LESSON</span><i /> <span><Zap size={14} /> EARN UP TO {current.questions.length * 10 + 50} XP</span></div></div><div className="hero-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-line a" /><div className="art-line b" /><div className="art-line c" /><div className="art-node n1"><Wifi /></div><div className="art-node n2"><Network /></div><div className="art-node n3"><TerminalSquare /></div><div className="art-center"><div><Network size={42} /></div></div><span className="art-spark s1">✦</span><span className="art-spark s2">✧</span><span className="art-spark s3">✦</span></div></section>
-        <div className="section-title"><div><div className="eyebrow">THE BIG PICTURE</div><h2>Your progress <span>✦</span></h2></div><NavLink to="/analytics">View analytics <ArrowRight size={15} /></NavLink></div>
-        <div className="metrics"><div className="metric"><IconBox color="orange"><Flame size={19} /></IconBox><span>DAILY STREAK</span><strong>{currentStreak(state)} <small>days</small></strong><p>Keep the momentum going</p></div><div className="metric"><IconBox color="yellow"><Zap size={19} /></IconBox><span>TOTAL XP</span><strong>{state.xp.toLocaleString()} <small>XP</small></strong><p>Every answer counts</p></div><div className="metric"><IconBox color="blue"><Clock3 size={19} /></IconBox><span>STUDY TIME</span><strong>{Math.floor(state.seconds / 60)} <small>min</small></strong><p>Time well spent</p></div><div className="metric"><IconBox color="green"><Target size={19} /></IconBox><span>PATH PROGRESS</span><strong>{mastery}<small>%</small></strong><p>Across your learning path</p></div></div>
-        <div className="section-title path-title"><div><div className="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Your learning path <span>✦</span></h2></div><NavLink to="/path">View full path <ArrowRight size={15} /></NavLink></div>
-        <section className="path-preview"><div className="path-top"><div className="path-icon"><Network size={23} /></div><div className="path-heading"><span>SECTION {String(currentIndex + 1).padStart(2, '0')} <i /> {current.title.toUpperCase()}</span><h3>{current.lesson}</h3><p>{current.summary}</p></div><span className="in-progress">{nextIndex === -1 ? 'COMPLETED' : 'READY TO START'}</span></div><div className="path-progress-row"><span>Path progress</span><strong>{completedCount} / {topics.length} sections</strong></div><Progress value={mastery} /><div className="path-footer"><div className="lesson-mini"><span className="lesson-play"><Play size={15} fill="currentColor" /></span><div><strong>{current.lesson}</strong><small>Lesson · 5 min</small></div></div><button onClick={() => navigate(`/lesson/${currentIndex}`)}>{nextIndex === -1 ? 'Practice' : 'Start lesson'} <ArrowRight size={15} /></button></div></section>
+    <div className="welcome"><div><div className="eyebrow">YOUR LEARNING DASHBOARD</div><h1>Ready to learn?</h1><p>Pick up where you left off.</p></div></div>
+    <section className="hero-card">
+      <div className="hero-content">
+        <div className="hero-kicker">NEXT UP · SECTION {String(currentIndex + 1).padStart(2, '0')}</div>
+        <h2>{current.lesson}</h2>
+        <p>{current.summary}</p>
+        <button className="primary-button" onClick={() => navigate(`/lesson/${currentIndex}`)}>{nextIndex === -1 ? 'Practice again' : completedCount ? 'Continue learning' : 'Start learning'} <ArrowRight size={16} /></button>
       </div>
-      <div className="right-column">
-        <section className="level-card"><div className="card-heading"><span>YOUR LEVEL</span><Award size={17} /></div><div className="level-center"><div className="level-emblem"><span>✦</span><strong>{level}</strong></div><h3>Network Explorer</h3><p>Every expert starts somewhere.</p></div><div className="level-progress"><span>Level {level}</span><span>{state.xp % 500} / 500 XP</span></div><Progress value={(state.xp % 500) / 5} /><p className="level-note">{500 - state.xp % 500} XP to your next level <Sparkles size={13} /></p></section>
-        <section className="daily-card"><div className="card-heading"><span>DAILY GOAL</span><span className="goal-badge">YOUR PACE</span></div><div className="daily-main"><div className="daily-icon"><Target size={22} /></div><div><h3>Make today count</h3><p>Complete a lesson today</p></div></div><div className="daily-progress"><span>{state.lastLesson === dayString() ? '1' : '0'} / 1 lesson</span><strong>{state.lastLesson === dayString() ? '100' : '0'}%</strong></div><Progress value={state.lastLesson === dayString() ? 100 : 0} color="green" /></section>
-        <section className="recommend-card"><div className="card-heading"><span>RECOMMENDED FOR YOU</span><Sparkles size={16} /></div><div className="recommend-art"><div className="recommend-network"><span /><span /><span /><span /><Network size={30} /></div><span className="rec-pill">YOUR NEXT STEP</span></div><h3>{current.lesson}</h3><p>{current.summary}</p><button onClick={() => navigate(`/lesson/${currentIndex}`)}>Start lesson <ArrowRight size={15} /></button></section>
-      </div>
-    </div>
+    </section>
+    <section className="dashboard-progress" aria-label="Learning path progress">
+      <div className="dashboard-progress-heading"><div><h2>Your progress</h2><p>{completedCount} of {topics.length} lessons complete</p></div><NavLink to="/path">View learning path <ArrowRight size={15} /></NavLink></div>
+      <Progress value={mastery} />
+      <div className="dashboard-summary"><span><strong>{state.xp.toLocaleString()}</strong> XP earned</span><span><strong>{currentStreak(state)}</strong> day streak</span><span><strong>{Math.floor(state.seconds / 60)}</strong> min studied</span></div>
+    </section>
   </div>
 }
 
