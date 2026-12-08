@@ -102,3 +102,8 @@ create policy "users manage own streak" on public.streaks for all to authenticat
 create policy "users manage own flashcards" on public.flashcards for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "users manage own exam results" on public.exam_results for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "users manage own synced progress" on public.user_progress for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Explicit Data API privileges for projects that do not grant access automatically.
+grant usage on schema public to anon, authenticated;
+grant select on public.lessons, public.quizzes, public.questions, public.badges to anon, authenticated;
+grant select, insert, update, delete on public.users, public.progress, public.user_badges, public.streaks, public.flashcards, public.exam_results, public.user_progress to authenticated;

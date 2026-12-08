@@ -190,17 +190,16 @@ function Analytics({ state }: { state: StudyState }) {
 }
 function Account({ email }: { email: string | null }) {
   const [address, setAddress] = useState(''); const [password, setPassword] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false)
-  async function auth(mode: 'login' | 'signup' | 'google' | 'logout') {
+  async function auth(mode: 'login' | 'signup' | 'logout') {
     if (!supabase) return
     setBusy(true); setMessage('')
     let error
     if (mode === 'login') ({ error } = await supabase.auth.signInWithPassword({ email: address, password }))
     else if (mode === 'signup') { const result = await supabase.auth.signUp({ email: address, password }); error = result.error; if (!error) setMessage('Check your email to confirm your account, if confirmation is enabled.') }
-    else if (mode === 'google') ({ error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/account` } }))
     else ({ error } = await supabase.auth.signOut())
     if (error) setMessage(error.message)
     setBusy(false)
   }
-  return <div className="page subpage"><div className="eyebrow">MAKE IT YOURS</div><h1>Account & settings</h1><p className="page-description">Keep your progress close, wherever you study.</p><div className="account-card">{!supabase ? <><CircleHelp size={28} /><h2>Local progress is on</h2><p>To enable accounts and cross-device sync, configure your Supabase project using the setup instructions in the README.</p></> : email ? <><h2>You’re signed in</h2><p>{email}</p><button className="secondary-button" disabled={busy} onClick={() => void auth('logout')}>Sign out</button></> : <><h2>Welcome to Netquest</h2><p>Sign in or create an account to sync your progress.</p><label htmlFor="email">Email</label><input id="email" type="email" value={address} onChange={e => setAddress(e.target.value)} /><label htmlFor="password">Password</label><input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} /><div className="account-actions"><button className="primary-button" disabled={busy || !address || !password} onClick={() => void auth('login')}>Sign in</button><button className="secondary-button" disabled={busy || !address || !password} onClick={() => void auth('signup')}>Sign up</button></div><button className="google-button" disabled={busy} onClick={() => void auth('google')}>Continue with Google</button></>}{message && <p role="status">{message}</p>}</div></div>
+  return <div className="page subpage"><div className="eyebrow">MAKE IT YOURS</div><h1>Account & settings</h1><p className="page-description">Keep your progress close, wherever you study.</p><div className="account-card">{!supabase ? <><CircleHelp size={28} /><h2>Local progress is on</h2><p>To enable accounts and cross-device sync, configure your Supabase project using the setup instructions in the README.</p></> : email ? <><h2>You’re signed in</h2><p>{email}</p><button className="secondary-button" disabled={busy} onClick={() => void auth('logout')}>Sign out</button></> : <><h2>Welcome to Netquest</h2><p>Sign in or create an account to sync your progress.</p><label htmlFor="email">Email</label><input id="email" type="email" value={address} onChange={e => setAddress(e.target.value)} /><label htmlFor="password">Password</label><input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} /><div className="account-actions"><button className="primary-button" disabled={busy || !address || !password} onClick={() => void auth('login')}>Sign in</button><button className="secondary-button" disabled={busy || !address || !password} onClick={() => void auth('signup')}>Sign up</button></div></>}{message && <p role="status">{message}</p>}</div></div>
 }
 export default App

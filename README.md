@@ -8,9 +8,9 @@ Install Node.js, then run `npm install` and `npm run dev`. Run `npm run build` a
 
 Progress is stored in this browser by default. To enable account synchronization:
 
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor.
+1. Create a Supabase project with the Data API enabled and run `supabase/schema.sql` in its SQL editor. The schema grants API access explicitly, so automatic access for new tables is not required.
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the project's URL and public anon key. Never put a service-role key in the frontend.
-3. Configure email authentication and, optionally, Google authentication in Supabase. Add `http://localhost:5173/account` and your deployed `/account` URL to the authentication redirect allowlist.
+3. Configure email authentication in Supabase. Add `http://localhost:5173/account` and your deployed `/account` URL to the authentication redirect allowlist.
 4. Restart the Vite server. A new account starts with the browser's current progress; an existing account loads its saved progress. Updates are last-write-wins, so simultaneous devices can overwrite each other.
 
 ## Cloudflare Pages
